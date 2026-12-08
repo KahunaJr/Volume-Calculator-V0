@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="id">
+<head>
+<!-- Pretendard: 설치본 → jsDelivr CDN 순으로 시도. 둘 다 안 되면 문서의 대체 글꼴로 표시된다. -->
+<style data-pgpt-fonts>@font-face{font-family:"Pretendard";font-weight:400;font-display:swap;src:local("Pretendard Regular"),local("Pretendard Variable"),url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Regular.woff2") format("woff2");}@font-face{font-family:"Pretendard";font-weight:500;font-display:swap;src:local("Pretendard Medium"),local("Pretendard Variable"),url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Medium.woff2") format("woff2");}@font-face{font-family:"Pretendard";font-weight:600;font-display:swap;src:local("Pretendard SemiBold"),local("Pretendard Variable"),url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-SemiBold.woff2") format("woff2");}@font-face{font-family:"Pretendard";font-weight:700;font-display:swap;src:local("Pretendard Bold"),local("Pretendard Variable"),url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Bold.woff2") format("woff2");}</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1A2B3C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Material Classifier</title>
+<style>
+  :root {
+    --bg:       #F2F4F7;
+    --surface:  #FFFFFF;
+    --ink:      #1C2B3A;
+    --ink-sub:  #5A6A7A;
+    --border:   #D8DFE8;
+    --accent:   #1A6FD4;
+    --accent-bg:#E8F1FB;
+    --radius:   12px;
+    --shadow:   0 2px 12px rgba(28,43,58,.10);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0 48px;
+  }
+
+  /* ── Header ── */
+  header {
+    width: 100%;
+    background: var(--ink);
+    color: #fff;
+    padding: 18px 24px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  header svg { flex-shrink: 0; }
+  header h1 { font-size: 17px; font-weight: 700; letter-spacing: -.3px; }
+  header p  { font-size: 12px; color: #8FA3B8; margin-top: 2px; }
+
+  /* ── Main card ── */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    width: 100%;
+    max-width: 480px;
+    margin: 20px 16px 0;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-sub);
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    margin-bottom: 16px;
+  }
+
+  /* ── Input grid ── */
+  .input-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-sub);
+    margin-bottom: 6px;
+  }
+
+  .field input {
+    width: 100%;
+    padding: 12px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+    text-align: center;
+    background: var(--bg);
+    transition: border-color .15s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .field input:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+  .field input::placeholder { color: #B0BEC8; font-weight: 400; font-size: 14px; }
+
+  .unit-hint {
+    text-align: center;
+    font-size: 11px;
+    color: var(--ink-sub);
+    margin-bottom: 20px;
+  }
+
+  /* ── Button ── */
+  .btn-hitung {
+    width: 100%;
+    padding: 15px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: .2px;
+    transition: background .15s, transform .1s;
+  }
+  .btn-hitung:active { transform: scale(.98); background: #155BB5; }
+  .btn-hitung:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+  /* ── Result ── */
+  .result-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    width: 100%;
+    max-width: 480px;
+    margin: 12px 16px 0;
+    overflow: hidden;
+    display: none;
+  }
+  .result-card.visible { display: block; }
+
+  .result-header {
+    background: var(--accent);
+    color: #fff;
+    padding: 14px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .4px;
+  }
+
+  .result-body { padding: 20px; }
+
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .result-row:last-child { border-bottom: none; }
+
+  .result-label { font-size: 13px; color: var(--ink-sub); }
+  .result-value { font-size: 16px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+
+
+  /* ── Error ── */
+  .error-msg {
+    display: none;
+    background: #FFF0F0;
+    border: 1.5px solid #F5BABA;
+    border-radius: 8px;
+    color: #C0392B;
+    font-size: 13px;
+    padding: 10px 14px;
+    margin-top: 12px;
+  }
+  .error-msg.visible { display: block; }
+
+
+
+  @media (max-width: 400px) {
+    .input-grid { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .field input { font-size: 16px; padding: 10px 6px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+    <rect x="2" y="10" width="16" height="16" rx="2" fill="#4A90D9" opacity=".7"/>
+    <rect x="10" y="2" width="16" height="16" rx="2" fill="#fff" opacity=".15"/>
+    <rect x="10" y="2" width="16" height="16" rx="2" stroke="#fff" stroke-width="1.5"/>
+    <rect x="2" y="10" width="16" height="16" rx="2" stroke="#fff" stroke-width="1.5"/>
+  </svg>
+  <div>
+    <h1>Material Classifier</h1>
+    <p>Kalkulator Volume &amp; Klasifikasi Bongkahan</p>
+  </div>
+</header>
+
+<!-- Input Card -->
+<div class="card">
+  <div class="card-title">Masukkan Dimensi Material</div>
+  <div class="input-grid">
+    <div class="field">
+      <label for="panjang">Panjang</label>
+      <input type="number" id="panjang" inputmode="decimal" placeholder="0.0" min="0" step="any">
+    </div>
+    <div class="field">
+      <label for="lebar">Lebar</label>
+      <input type="number" id="lebar" inputmode="decimal" placeholder="0.0" min="0" step="any">
+    </div>
+    <div class="field">
+      <label for="tinggi">Tinggi</label>
+      <input type="number" id="tinggi" inputmode="decimal" placeholder="0.0" min="0" step="any">
+    </div>
+  </div>
+  <div class="unit-hint">Satuan: sentimeter (cm)</div>
+  <button class="btn-hitung" id="btnHitung" onclick="hitung()">Hitung &amp; Klasifikasi</button>
+  <div class="error-msg" id="errorMsg"></div>
+</div>
+
+<!-- Result Card -->
+<div class="result-card" id="resultCard">
+  <div class="result-header">Hasil Kalkulasi</div>
+  <div class="result-body">
+    <div class="result-row">
+      <span class="result-label">Dimensi</span>
+      <span class="result-value" id="resDimensi">—</span>
+    </div>
+    <div class="result-row">
+      <span class="result-label">Berat</span>
+      <span class="result-value" id="resVolume">—</span>
+    </div>
+
+  </div>
+</div>
+
+
+
+<script>
+
+
+  // ── Fungsi hitung ──
+  function hitung() {
+    const p = parseFloat(document.getElementById("panjang").value);
+    const l = parseFloat(document.getElementById("lebar").value);
+    const t = parseFloat(document.getElementById("tinggi").value);
+    const err = document.getElementById("errorMsg");
+    const res = document.getElementById("resultCard");
+
+    // Validasi
+    if (isNaN(p) || isNaN(l) || isNaN(t)) {
+      err.textContent = "Isi ketiga dimensi (Panjang, Lebar, Tinggi) sebelum menghitung.";
+      err.classList.add("visible");
+      res.classList.remove("visible");
+      return;
+    }
+    if (p <= 0 || l <= 0 || t <= 0) {
+      err.textContent = "Dimensi harus lebih dari 0.";
+      err.classList.add("visible");
+      res.classList.remove("visible");
+      return;
+    }
+    err.classList.remove("visible");
+
+    const vol = p * l * t * 0.0078;
+
+    // Tampilkan hasil
+    document.getElementById("resDimensi").textContent =
+      `${fmt(p)} × ${fmt(l)} × ${fmt(t)} cm`;
+    document.getElementById("resVolume").textContent = `${Math.round(vol)} kg`;
+    res.classList.add("visible");
+  }
+
+  function fmt(n) {
+    return Number.isInteger(n) ? n.toString() : parseFloat(n.toFixed(4)).toString();
+  }
+
+  // Enter key support
+  ["panjang","lebar","tinggi"].forEach(id => {
+    document.getElementById(id).addEventListener("keydown", e => {
+      if (e.key === "Enter") hitung();
+    });
+  });
+</script>
+</body>
+</html>
